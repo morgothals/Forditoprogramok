@@ -19,7 +19,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 
             using (StreamReader sr = new StreamReader(sourceFile))
             {
-                // while(!sr.EndOfStream)
+             
                 sourceText = sr.ReadToEnd();
 
             }
@@ -48,7 +48,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 
         Dictionary<string, string> clearings = new Dictionary<string, string>()
     {
-       // {" ", String.Empty},
+    
        {"{ ", "{"},
        {" }", "}"},
        {" =", "="},

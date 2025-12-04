@@ -37,14 +37,14 @@ namespace Borbas_Peter_ForditoProgBeadando
             int actIndex = 0;
             if (!SymbolTable.Contains(symbol))
             {
-                SymbolTable.Add(symbol); // Ha új, hozzáadjuk
-                actIndex = SymbolTable.Count; // Az indexe
+                SymbolTable.Add(symbol); 
+                actIndex = SymbolTable.Count;
             }
             else
             {
-                actIndex = SymbolTable.IndexOf(symbol) + 1; // Ha létezik, lekérjük
+                actIndex = SymbolTable.IndexOf(symbol) + 1; 
             }
-            // Formázott index visszaadása (pl. token kód generáláshoz)
+
             return "TKN_" + "0" + actIndex;
         }
 
@@ -63,8 +63,6 @@ namespace Borbas_Peter_ForditoProgBeadando
                 {
                     string tokenCode = createSymbolTableIndex(data.Groups[1].Value);
 
-
-                    //tokens.Add(new Token("CONST", data.Groups[1].Value));
                     tokens.Add(new Token("CONST", tokenCode));
                     return tokenCode;
                 });
@@ -96,7 +94,6 @@ namespace Borbas_Peter_ForditoProgBeadando
                     else
                     {
                         string tokenCode = createSymbolTableIndex(data.Groups[1].Value);
-                        //tokens.Add(new Token("VAR", data.Groups[1].Value));
                         tokens.Add(new Token("VAR", tokenCode));
                         return  tokenCode;
                     }

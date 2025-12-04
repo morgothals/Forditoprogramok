@@ -96,7 +96,7 @@ namespace Borbas_Peter_ForditoProgBeadando
         {
             index = 0;
             Node gyökér = ProgramNode();
-            Console.WriteLine("Az elemzés lefutott, a szintaxis helyesnek tűnik. ✔");
+            Console.WriteLine("A szintaxis helyes");
             return gyökér;
         }
 
@@ -212,8 +212,8 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             else
             {
-                Console.WriteLine("Értékadásnál TKN_ASSIGN ( = ) vagy TKN_PEQ ( += ) várt.");
-                throw new Exception("Szintaxis hiba (Értékadás).");
+                Console.WriteLine("Hiba");
+                throw new Exception("Hiba");
             }
             node.Children.Add(new Node("Operátor", opKod));
 
@@ -328,8 +328,8 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             else
             {
-                Console.WriteLine("Feltételben TKN_EQ (==) vagy TKN_NEQ (!=) várt.");
-                throw new Exception("Szintaxis hiba (Feltétel).");
+                Console.WriteLine("Hiba");
+                throw new Exception("Hiba");
             }
             node.Children.Add(new Node("Operátor", opKod));
 

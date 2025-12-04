@@ -8,11 +8,11 @@ namespace Borbas_Peter_ForditoProgBeadando
 {
     internal class Node
     {
-        public string Name;               // Nemterminális / szerep neve (pl. "Program", "Deklaráció", "While", "ID")
-        public string Value;              // Opcionális extra (pl. "TKN_INT", "TKN_05")
-        public List<Node> Children; // Gyerek csomópontok
+        public string Name;             
+        public string Value;             
+        public List<Node> Children; 
 
-        public Node(string name, string value = "")
+        public Node(string name, string value="")
         {
             Name = name;
             Value = value;

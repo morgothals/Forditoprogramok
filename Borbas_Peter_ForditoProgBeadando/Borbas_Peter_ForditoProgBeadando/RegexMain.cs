@@ -11,10 +11,10 @@ namespace Borbas_Peter_ForditoProgBeadando
         string state = "";
         string finalState = "";
         string errorState = "";
-        public string input = ""; 
+        public string input = "";
         int i = 0;
 
- 
+
 
         Dictionary<string, string> mainDict = new Dictionary<string, string>();
 
@@ -64,10 +64,10 @@ namespace Borbas_Peter_ForditoProgBeadando
     {"finalState", "q2" },
     {"errorState", "err" },
 
-    {"q0/", "q1"}, 
+    {"q0/", "q1"},
     {"q1/", "q2"},
-    {"q2c", "q2"} 
-   // {"q2n", "q2"}
+    {"q2c", "q2"}
+
 };
 
         public RegexMain(string type)
@@ -83,7 +83,7 @@ namespace Borbas_Peter_ForditoProgBeadando
                 case "variables":
                     mainDict = variables;
                     break;
-                case "comment":        
+                case "comment":
                     mainDict = lineComment;
                     break;
             }
@@ -133,13 +133,12 @@ namespace Borbas_Peter_ForditoProgBeadando
                     }
                     return c;
 
-                case "comment":             
+                case "comment":
                     if (c == '/')
                         return '/';
-                  
-                    //   if (c == '\n' || c == '\r')
-                    //    return 'n';
-                    return 'c';             
+
+
+                    return 'c';
 
                 default:
                     return c;
@@ -149,10 +148,10 @@ namespace Borbas_Peter_ForditoProgBeadando
         string delta(string currentState, char c)
         {
             string actualState = currentState + convert(c);
-          //  Console.WriteLine(actualState);
+
             if (mainDict.ContainsKey(actualState))
             {
-               // Console.WriteLine(mainDict[actualState]);
+
                 return mainDict[actualState];
             }
             return errorState;
@@ -176,7 +175,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             {
                 return false;
             }
-            
+
         }
 
 
