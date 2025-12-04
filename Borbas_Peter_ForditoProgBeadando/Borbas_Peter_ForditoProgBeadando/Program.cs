@@ -7,13 +7,7 @@
             SourceHandler sourceHandler = new SourceHandler();
             sourceHandler.openFile();
             sourceHandler.replaceText();
-            //  Console.WriteLine(sourceHandler.sourceText);
-
-
-            //   RegexMain regComment = new RegexMain("comment");
-            // regComment.input = "// Szia +23";
-            //  Console.WriteLine(regComment.mainLoop());
-
+        
             sourceHandler.clearText();
             Console.WriteLine(sourceHandler.sourceText);
 
@@ -21,7 +15,7 @@
 
             Lexer lexer = new Lexer();
             var tokenek = lexer.tokenizer(sourceHandler.sourceText, tokens);
-            // Console.WriteLine(text);
+           
 
             for (int i = 0; i < tokenek.Length; i++)
             {
@@ -31,22 +25,23 @@
 
 
             Rec parser = new Rec(tokenek);
-            Node faGyökér = parser.BuildSyntaxTree();
+            Node root = parser.BuildSyntaxTree();
             parser.Program();
 
-            Console.WriteLine("\nSzintaxisfa:");
-            KiírFa(faGyökér);
+            Console.WriteLine();
+            Console.WriteLine("Szintaxisfa:");
+            KiírFa(root);
 
         }
 
-        static void KiírFa(Node node, string indent = "")
+        static void KiírFa(Node node)
         {
-            string valuePart = string.IsNullOrEmpty(node.Value) ? "" : $" [{node.Value}]";
-            Console.WriteLine(indent + node.Name + valuePart);
+            
+            Console.WriteLine($"{node.Name} [{node.Value}]");
 
-            foreach (var gyerek in node.Children)
+            foreach (var child in node.Children)
             {
-                KiírFa(gyerek, indent + "  ");
+                KiírFa(child);
             }
         }
 

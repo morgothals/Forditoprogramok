@@ -5,15 +5,14 @@ namespace Borbas_Peter_ForditoProgBeadando
 {
     internal class Rec
     {
-        private Token[] input;   // a tokenek tömbje, TKN_ kódokkal
-        private int index = 0;   // „fej” pozíció
+        private Token[] input;  
+        private int index = 0;   
 
         public Rec(Token[] tokenek)
         {
             input = tokenek;
         }
 
-        // aktuális token (ha kifutunk a tömbből, akkor "mesterséges" EOF)
         private Token Current
         {
             get
@@ -25,21 +24,13 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
         }
 
-        // segéd: a következő token Value-ja (pl. "TKN_INT", "TKN_05", "TKN_ASSIGN"...)
-        private string CurrVal => Current.Value;
+         string CurrVal => Current.Value;
+        string CurrType => Current.Type;
 
-        // segéd: a következő token Type-ja ("WORD", "VAR", "CONST", "EOF"...)
-        private string CurrType => Current.Type;
-
-
-        // ========= accept megfelelője =========
-
-        // accept egy KONKRÉT TKN_ kódot (pl. "TKN_INT", "TKN_ASSIGN", "TKN_LEFTB"...)
         private void AcceptCode(string expectedCode)
         {
             if (CurrVal == expectedCode)
             {
-                // Console.WriteLine("Elfogadva: " + expectedCode);
                 index++;
             }
             else
@@ -51,82 +42,56 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
         }
 
-        // ========= ID (azonosító / konstans / string) szintaxisfa-csomóponttal =========
-
-        // Egy „ID” lehet:
-        // - sima: VAR vagy CONST (pl. TKN_05, TKN_01)
-        // - string literál: TKN_Q VAR/CONST TKN_Q  (pl. "success")
-        private Node ParseID()
+        private Node ParseIDNode()
         {
-            // 1) STRING LITERÁL: " ... "  -> TKN_Q  VAR/CONST  TKN_Q
+           
             if (CurrVal == "TKN_Q")
             {
-                // nyitó idézőjel
-                AcceptCode("TKN_Q");
+                AcceptCode("TKN_Q"); 
+
+                if (CurrVal == "TKN_Q")
+                {
+                    AcceptCode("TKN_Q");
+  
+                    return new Node("StringLiteralEmpty", "\"\"");
+                }
 
                 if (CurrType == "VAR" || CurrType == "CONST")
                 {
-                    string innerCode = CurrVal;  // pl. TKN_08
-                    index++;
+                    string innerCode = CurrVal;  
+                    index++;                      
 
-                    // záró idézőjel
+               
                     if (CurrVal == "TKN_Q")
                     {
                         AcceptCode("TKN_Q");
+                        return new Node("StringLiteral", innerCode);
                     }
-                  
                     else
                     {
-                        Console.WriteLine($"Hiba a(z) {index}. pozíción: " +
-                            $"Szalagon token: {CurrVal} (típus: {CurrType}); " +
-                            $"String literál végén TKN_Q várt.");
-                        throw new Exception("Szintaxis hiba (ParseID - string vége).");
+                        Console.WriteLine($"Hiba a{index}. pozon");
+                        throw new Exception($"Hiba a{index}. pozon");
                     }
+                }
 
-                    return new Node("StringLiteral", innerCode);
-                }
-                else if (CurrVal == "TKN_Q")
-                {
-                    AcceptCode("TKN_Q");
-                }
-                else
-                {
-                    Console.WriteLine($"Hiba a(z) {index}. pozíción: " +
-                        $"Szalagon token: {CurrVal} (típus: {CurrType}); " +
-                        $"String literál belsejében VAR vagy CONST várt.");
-                    throw new Exception("Szintaxis hiba (ParseID - string belseje).");
-                }
+                Console.WriteLine($"Hiba a{index}. pozon");
+                throw new Exception($"Hiba a{index}. pozon");
             }
 
-            // 2) EGYSZERŰ ID: VAR vagy CONST
             if (CurrType == "VAR" || CurrType == "CONST")
             {
-                string code = CurrVal;   // pl. TKN_05 vagy TKN_01
+                string code = CurrVal;   
                 index++;
                 return new Node("ID", code);
             }
 
-            // 3) Egyik sem: hiba
-            Console.WriteLine($"Hiba a(z) {index}. pozíción: " +
-                $"Szalagon token: {CurrVal} (típus: {CurrType}); " +
-                $"Várt: VAR, CONST vagy string literál (TKN_Q ... TKN_Q).");
-            throw new Exception("Szintaxis hiba (ParseID).");
+            Console.WriteLine($"Hiba a{index}. pozon");
+            throw new Exception($"Hiba a{index}. pozon");
         }
 
-     
-        // ========= segéd: „mi jön most?” =========
-
-                // Kulcsszó jellegű tokenek TKN_kód alapján
         private bool Is(string code) => CurrVal == code;
 
-        // ID jellegű token RHS-en (feltételekben, értékadás jobb oldalán, stb.)
-        private bool IsIDToken() =>
-            CurrType == "VAR" || CurrType == "CONST" || CurrVal == "TKN_Q";
 
-
-        // ========= Nyelvtani szabályok (rekurzív leszállás + faépítés) =========
-
-        // Külső belépési pont: teljes szintaxisfa építése
         public Node BuildSyntaxTree()
         {
             index = 0;
@@ -135,13 +100,11 @@ namespace Borbas_Peter_ForditoProgBeadando
             return gyökér;
         }
 
-        // A régi Program() kompatibilitás kedvéért (void, csak ellenőriz)
         public void Program()
         {
             BuildSyntaxTree();
         }
 
-        // Program -> UtasításLista
         private Node ProgramNode()
         {
             Node node = new Node("Program");
@@ -150,13 +113,11 @@ namespace Borbas_Peter_ForditoProgBeadando
             return node;
         }
 
-        // UtasításLista -> Utasítás UtasításLista | e
+
         private Node UtasításListaNode()
         {
             Node node = new Node("UtasításLista");
 
-            // amíg egy utasítás eleje jön:
-            // int, string, while, if, vagy VAR (azonosító)
             while (Is("TKN_INT") || Is("TKN_STR") ||
                    Is("TKN_WHILE") || Is("TKN_IF") ||
                    CurrType == "VAR")
@@ -168,7 +129,6 @@ namespace Borbas_Peter_ForditoProgBeadando
             return node;
         }
 
-        // Utasítás -> Deklaráció | WhileCiklus | IfElse | Értékadás
         private Node UtasításNode()
         {
             if (Is("TKN_INT") || Is("TKN_STR"))
@@ -189,59 +149,56 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             else
             {
-                Console.WriteLine($"Ismeretlen utasítás kezdete a(z) {index}. pozíciónál: {CurrVal}, {CurrType}");
-                throw new Exception("Szintaxis hiba (Utasítás).");
+                throw new Exception("Ismeretlen utasítás");
             }
         }
 
-        // Deklaráció -> (TKN_INT | TKN_STR) ID TKN_ASSIGN ID TKN_SEMICOLON
+
         private Node DeklarációNode()
         {
             Node node = new Node("Deklaráció");
 
-            // Típus
-            string tipusKod = CurrVal; // TKN_INT vagy TKN_STR
+  
+            string tipusKod = CurrVal;
             if (Is("TKN_INT"))
                 AcceptCode("TKN_INT");
             else
                 AcceptCode("TKN_STR");
             node.Children.Add(new Node("Típus", tipusKod));
 
-            // Bal oldali azonosító
-            Node balId = ParseID();
+ 
+            Node balId = ParseIDNode();
             Node balCsomó = new Node("BalOldal");
             balCsomó.Children.Add(balId);
             node.Children.Add(balCsomó);
 
-            // =
+       
             AcceptCode("TKN_ASSIGN");
             node.Children.Add(new Node("Operátor", "TKN_ASSIGN"));
 
-            // Jobb oldal
-            Node jobbId = ParseID();
+            Node jobbId = ParseIDNode();
             Node jobbCsomó = new Node("JobbOldal");
             jobbCsomó.Children.Add(jobbId);
             node.Children.Add(jobbCsomó);
 
-            // ;
+       
             AcceptCode("TKN_SEMICOLON");
             node.Children.Add(new Node("Pontosvessző", "TKN_SEMICOLON"));
 
             return node;
         }
 
-        // Értékadás -> ID (TKN_ASSIGN | TKN_PEQ) ID TKN_SEMICOLON
+
         private Node ÉrtékadásNode()
         {
             Node node = new Node("Értékadás");
 
-            // Bal oldal
-            Node balId = ParseID();
+       
+            Node balId = ParseIDNode();
             Node balCsomó = new Node("BalOldal");
             balCsomó.Children.Add(balId);
             node.Children.Add(balCsomó);
 
-            // Operátor
             string opKod;
             if (Is("TKN_ASSIGN"))
             {
@@ -260,20 +217,19 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             node.Children.Add(new Node("Operátor", opKod));
 
-            // Jobb oldal
-            Node jobbId = ParseID();
+
+            Node jobbId = ParseIDNode();
             Node jobbCsomó = new Node("JobbOldal");
             jobbCsomó.Children.Add(jobbId);
             node.Children.Add(jobbCsomó);
 
-            // ;
+       
             AcceptCode("TKN_SEMICOLON");
             node.Children.Add(new Node("Pontosvessző", "TKN_SEMICOLON"));
 
             return node;
         }
 
-        // WhileCiklus -> TKN_WHILE TKN_LEFTC Feltétel TKN_RIGHTC Blokk
         private Node WhileCiklusNode()
         {
             Node node = new Node("While");
@@ -296,7 +252,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             return node;
         }
 
-        // IfElse -> TKN_IF TKN_LEFTC Feltétel TKN_RIGHTC Blokk TKN_ELSE Blokk
+   
         private Node IfElseNode()
         {
             Node node = new Node("IfElse");
@@ -313,7 +269,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             AcceptCode("TKN_RIGHTC");
             node.Children.Add(new Node("ZáróZárójel", "TKN_RIGHTC"));
 
-            // igaz ág blokkja
+
             Node igazBlokk = BlokkNode();
             Node igazNode = new Node("IgazÁg");
             igazNode.Children.Add(igazBlokk);
@@ -322,7 +278,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             AcceptCode("TKN_ELSE");
             node.Children.Add(new Node("Kulcsszó", "TKN_ELSE"));
 
-            // hamis ág blokkja
+
             Node hamisBlokk = BlokkNode();
             Node hamisNode = new Node("HamisÁg");
             hamisNode.Children.Add(hamisBlokk);
@@ -331,7 +287,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             return node;
         }
 
-        // Blokk -> TKN_LEFTB UtasításLista TKN_RIGHTB
+
         private Node BlokkNode()
         {
             Node node = new Node("Blokk");
@@ -348,18 +304,17 @@ namespace Borbas_Peter_ForditoProgBeadando
             return node;
         }
 
-        // Feltétel -> ID (TKN_EQ | TKN_NEQ) ID
         private Node FeltételNode()
         {
             Node node = new Node("Feltétel");
 
-            // Bal oldal
-            Node balId = ParseID();
+     
+            Node balId = ParseIDNode();
             Node balCsomó = new Node("BalOldal");
             balCsomó.Children.Add(balId);
             node.Children.Add(balCsomó);
 
-            // Operátor
+
             string opKod;
             if (Is("TKN_EQ"))
             {
@@ -378,8 +333,8 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             node.Children.Add(new Node("Operátor", opKod));
 
-            // Jobb oldal
-            Node jobbId = ParseID();
+
+            Node jobbId = ParseIDNode();
             Node jobbCsomó = new Node("JobbOldal");
             jobbCsomó.Children.Add(jobbId);
             node.Children.Add(jobbCsomó);
