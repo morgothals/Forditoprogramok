@@ -26,7 +26,7 @@
 
             Rec parser = new Rec(tokenek);
             Node root = parser.BuildSyntaxTree();
-            parser.Program();
+           
 
             Console.WriteLine();
             Console.WriteLine("Szintaxisfa:");
@@ -36,13 +36,16 @@
 
         static void KiírFa(Node node)
         {
+			//if(node.Name != "Utasításlista")
+            Console.WriteLine( $"{ node.Name} [{node.Value}]");
             
-            Console.WriteLine($"{node.Name} [{node.Value}]");
-
             foreach (var child in node.Children)
             {
-                KiírFa(child);
-            }
+				
+				KiírFa(child);
+				
+
+			}
         }
 
     }

@@ -3,340 +3,419 @@ using System.Collections.Generic;
 
 namespace Borbas_Peter_ForditoProgBeadando
 {
-    internal class Rec
-    {
-        private Token[] input;  
-        private int index = 0;   
-
-        public Rec(Token[] tokenek)
-        {
-            input = tokenek;
-        }
-
-        private Token Current
-        {
-            get
-            {
-                if (index < input.Length && input[index] != null)
-                    return input[index];
-
-                return new Token("EOF", "#");
-            }
-        }
-
-         string CurrVal => Current.Value;
-        string CurrType => Current.Type;
-
-        private void AcceptCode(string expectedCode)
-        {
-            if (CurrVal == expectedCode)
-            {
-                index++;
-            }
-            else
-            {
-                throw new Exception("HIBa");
-            }
-        }
-
-        private Node ParseIDNode()
-        {
-           
-            if (CurrVal == "TKN_Q")
-            {
-                AcceptCode("TKN_Q"); 
-
-                if (CurrVal == "TKN_Q")
-                {
-                    AcceptCode("TKN_Q");
-  
-                    return new Node("StringLiteralEmpty", "\"\"");
-                }
-
-                if (CurrType == "VAR" || CurrType == "CONST")
-                {
-                    string innerCode = CurrVal;  
-                    index++;                      
-
-               
-                    if (CurrVal == "TKN_Q")
-                    {
-                        AcceptCode("TKN_Q");
-                        return new Node("StringLiteral", innerCode);
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Hiba a{index}. pozon");
-                        throw new Exception($"Hiba a{index}. pozon");
-                    }
-                }
-
-                Console.WriteLine($"Hiba a{index}. pozon");
-                throw new Exception($"Hiba a{index}. pozon");
-            }
-
-            if (CurrType == "VAR" || CurrType == "CONST")
-            {
-                string code = CurrVal;   
-                index++;
-                return new Node("ID", code);
-            }
-
-            Console.WriteLine($"Hiba a{index}. pozon");
-            throw new Exception($"Hiba a{index}. pozon");
-        }
-
-        private bool Is(string code) => CurrVal == code;
-
-
-        public Node BuildSyntaxTree()
-        {
-            index = 0;
-            Node gyökér = ProgramNode();
-            Console.WriteLine("A szintaxis helyes");
-            return gyökér;
-        }
-
-        public void Program()
-        {
-            BuildSyntaxTree();
-        }
-
-        private Node ProgramNode()
-        {
-            Node node = new Node("Program");
-            Node lista = UtasításListaNode();
-            node.Children.Add(lista);
-            return node;
-        }
-
-
-        private Node UtasításListaNode()
-        {
-            Node node = new Node("UtasításLista");
-
-            while (Is("TKN_INT") || Is("TKN_STR") ||
-                   Is("TKN_WHILE") || Is("TKN_IF") ||
-                   CurrType == "VAR")
-            {
-                Node utas = UtasításNode();
-                node.Children.Add(utas);
-            }
-
-            return node;
-        }
-
-        private Node UtasításNode()
-        {
-            if (Is("TKN_INT") || Is("TKN_STR"))
-            {
-                return DeklarációNode();
-            }
-            else if (Is("TKN_WHILE"))
-            {
-                return WhileCiklusNode();
-            }
-            else if (Is("TKN_IF"))
-            {
-                return IfElseNode();
-            }
-            else if (CurrType == "VAR")
-            {
-                return ÉrtékadásNode();
-            }
-            else
-            {
-                throw new Exception("Ismeretlen utasítás");
-            }
-        }
-
-
-        private Node DeklarációNode()
-        {
-            Node node = new Node("Deklaráció");
-
-  
-            string tipusKod = CurrVal;
-            if (Is("TKN_INT"))
-                AcceptCode("TKN_INT");
-            else
-                AcceptCode("TKN_STR");
-            node.Children.Add(new Node("Típus", tipusKod));
-
- 
-            Node balId = ParseIDNode();
-            Node balCsomó = new Node("BalOldal");
-            balCsomó.Children.Add(balId);
-            node.Children.Add(balCsomó);
-
-       
-            AcceptCode("TKN_ASSIGN");
-            node.Children.Add(new Node("Operátor", "TKN_ASSIGN"));
-
-            Node jobbId = ParseIDNode();
-            Node jobbCsomó = new Node("JobbOldal");
-            jobbCsomó.Children.Add(jobbId);
-            node.Children.Add(jobbCsomó);
-
-       
-            AcceptCode("TKN_SEMICOLON");
-            node.Children.Add(new Node("Pontosvessző", "TKN_SEMICOLON"));
-
-            return node;
-        }
-
-
-        private Node ÉrtékadásNode()
-        {
-            Node node = new Node("Értékadás");
-
-       
-            Node balId = ParseIDNode();
-            Node balCsomó = new Node("BalOldal");
-            balCsomó.Children.Add(balId);
-            node.Children.Add(balCsomó);
-
-            string opKod;
-            if (Is("TKN_ASSIGN"))
-            {
-                opKod = "TKN_ASSIGN";
-                AcceptCode("TKN_ASSIGN");
-            }
-            else if (Is("TKN_PEQ"))
-            {
-                opKod = "TKN_PEQ";
-                AcceptCode("TKN_PEQ");
-            }
-            else
-            {
-                Console.WriteLine("Hiba");
-                throw new Exception("Hiba");
-            }
-            node.Children.Add(new Node("Operátor", opKod));
-
-
-            Node jobbId = ParseIDNode();
-            Node jobbCsomó = new Node("JobbOldal");
-            jobbCsomó.Children.Add(jobbId);
-            node.Children.Add(jobbCsomó);
-
-       
-            AcceptCode("TKN_SEMICOLON");
-            node.Children.Add(new Node("Pontosvessző", "TKN_SEMICOLON"));
-
-            return node;
-        }
-
-        private Node WhileCiklusNode()
-        {
-            Node node = new Node("While");
-
-            AcceptCode("TKN_WHILE");
-            node.Children.Add(new Node("Kulcsszó", "TKN_WHILE"));
-
-            AcceptCode("TKN_LEFTC");
-            node.Children.Add(new Node("NyitóZárójel", "TKN_LEFTC"));
-
-            Node felt = FeltételNode();
-            node.Children.Add(felt);
-
-            AcceptCode("TKN_RIGHTC");
-            node.Children.Add(new Node("ZáróZárójel", "TKN_RIGHTC"));
-
-            Node blokk = BlokkNode();
-            node.Children.Add(blokk);
-
-            return node;
-        }
-
-   
-        private Node IfElseNode()
-        {
-            Node node = new Node("IfElse");
-
-            AcceptCode("TKN_IF");
-            node.Children.Add(new Node("Kulcsszó", "TKN_IF"));
-
-            AcceptCode("TKN_LEFTC");
-            node.Children.Add(new Node("NyitóZárójel", "TKN_LEFTC"));
-
-            Node felt = FeltételNode();
-            node.Children.Add(felt);
-
-            AcceptCode("TKN_RIGHTC");
-            node.Children.Add(new Node("ZáróZárójel", "TKN_RIGHTC"));
-
-
-            Node igazBlokk = BlokkNode();
-            Node igazNode = new Node("IgazÁg");
-            igazNode.Children.Add(igazBlokk);
-            node.Children.Add(igazNode);
-
-            AcceptCode("TKN_ELSE");
-            node.Children.Add(new Node("Kulcsszó", "TKN_ELSE"));
-
-
-            Node hamisBlokk = BlokkNode();
-            Node hamisNode = new Node("HamisÁg");
-            hamisNode.Children.Add(hamisBlokk);
-            node.Children.Add(hamisNode);
-
-            return node;
-        }
-
-
-        private Node BlokkNode()
-        {
-            Node node = new Node("Blokk");
-
-            AcceptCode("TKN_LEFTB");
-            node.Children.Add(new Node("NyitóKapcsos", "TKN_LEFTB"));
-
-            Node lista = UtasításListaNode();
-            node.Children.Add(lista);
-
-            AcceptCode("TKN_RIGHTB");
-            node.Children.Add(new Node("ZáróKapcsos", "TKN_RIGHTB"));
-
-            return node;
-        }
-
-        private Node FeltételNode()
-        {
-            Node node = new Node("Feltétel");
-
-     
-            Node balId = ParseIDNode();
-            Node balCsomó = new Node("BalOldal");
-            balCsomó.Children.Add(balId);
-            node.Children.Add(balCsomó);
-
-
-            string opKod;
-            if (Is("TKN_EQ"))
-            {
-                opKod = "TKN_EQ";
-                AcceptCode("TKN_EQ");
-            }
-            else if (Is("TKN_NEQ"))
-            {
-                opKod = "TKN_NEQ";
-                AcceptCode("TKN_NEQ");
-            }
-            else
-            {
-                Console.WriteLine("Hiba");
-                throw new Exception("Hiba");
-            }
-            node.Children.Add(new Node("Operátor", opKod));
-
-
-            Node jobbId = ParseIDNode();
-            Node jobbCsomó = new Node("JobbOldal");
-            jobbCsomó.Children.Add(jobbId);
-            node.Children.Add(jobbCsomó);
-
-            return node;
-        }
-    }
+	internal class Rec
+	{
+		private readonly Token[] input;
+		private int index = 0;
+
+		public Rec(Token[] tokenek)
+		{
+			input = tokenek;
+		}
+
+
+
+		private Token GetCurrentToken()
+		{
+			if (index < input.Length )
+			{
+				return input[index];
+			}
+
+			return new Token("EOF", "#");
+		}
+
+		
+
+		private void AcceptValue(string expectedValue)
+		{
+			Token current = GetCurrentToken();
+
+			if (current.Value == expectedValue)
+			{
+				index++;
+			}
+			else
+			{
+				Error(expectedValue);
+			}
+		}
+
+
+
+		private void Error(string expected)
+		{
+			Token current = GetCurrentToken();
+
+			Console.WriteLine(
+				$"Hiba a {index}. tokennél. Szalagon token: {current.Type} ({current.Value}) Várt token: {expected}");
+
+		}
+
+		private bool KezdoUtasitas()
+		{
+			Token current = GetCurrentToken();
+
+		
+			return current.Value == "TKN_INT" || current.Value == "TKN_STR" || current.Value == "TKN_WHILE" || current.Value == "TKN_IF" || current.Type == "VAR";
+		}
+
+
+
+		public Node BuildSyntaxTree()
+		{
+			index = 0;
+
+			Node root = ParseProgram();
+
+			Token current = GetCurrentToken();
+			if (index < input.Length && current.Type != "EOF")
+			{
+				Error("a program vége");
+			}
+
+			Console.WriteLine("Helyes.");
+			return root;
+		}
+
+	
+
+		 Node ParseProgram()
+		{
+			Node node = new Node("Program");
+			Node lista = ParseStatementList();
+			node.Children.Add(lista);
+			return node;
+		}
+
+		Node ParseStatementList()
+		{
+			Node node = new Node("Utasításlista");
+
+			if (!KezdoUtasitas())
+			{
+				node.Name = "Epszilon";
+				return node;
+			}
+
+		
+			Node utas = ParseStatement();
+			node.Children.Add(utas);
+
+	
+			Node maradek = ParseStatementList();
+			node.Children.Add(maradek);
+
+			return node;
+		}
+
+
+		 Node ParseStatement()
+		{
+			Token current = GetCurrentToken();
+
+			if (current.Value == "TKN_INT" || current.Value == "TKN_STR")
+			{
+				return ParseDeclaration();
+			}
+			else if (current.Value == "TKN_WHILE")
+			{
+				return ParseWhile();
+
+			}
+			else if (current.Value == "TKN_IF")
+			{
+				return ParseIfElse();
+
+			}
+			else if (current.Type == "VAR")
+			{
+				return ParseAssignment();
+			}
+
+			return null!; 
+		}
+
+
+		 Node ParseDeclaration()
+		{
+			Node node = new Node("Deklaráció");
+
+	
+			Token current = GetCurrentToken();
+			string tipusKod = current.Value; 
+
+			if (tipusKod == "TKN_INT")
+			{
+				AcceptValue("TKN_INT");
+
+
+			}
+			else if (tipusKod == "TKN_STR")
+			{
+				AcceptValue("TKN_STR");
+			}
+			else
+			{
+				Error("TKN_INT vagy TKN_STR");
+			}
+
+			node.Children.Add(new Node("Típus", tipusKod));
+
+
+			Node balNode = new Node("BalOldal");
+			balNode.Children.Add(ParseID());
+
+			node.Children.Add(balNode);
+
+
+			AcceptValue("TKN_ASSIGN");
+			node.Children.Add(new Node("Operátor", "TKN_ASSIGN"));
+
+	
+			Node jobbNode = new Node("Jobb");
+
+			jobbNode.Children.Add(ParseStringOrID());
+			node.Children.Add(jobbNode);
+
+		
+			AcceptValue("TKN_SEMICOLON");
+			node.Children.Add(new Node("Semicolon", "TKN_SEMICOLON"));
+
+			return node;
+		}
+
+		 Node ParseAssignment()
+		{
+			Node node = new Node("Értékadás");
+
+		
+			Node balCsomó = new Node("Bal");
+			balCsomó.Children.Add(ParseID());
+			node.Children.Add(balCsomó);
+
+		
+			Token current = GetCurrentToken();
+			string op;
+
+			if (current.Value == "TKN_ASSIGN")
+			{
+				op = "TKN_ASSIGN";
+				AcceptValue("TKN_ASSIGN");
+			}
+			else if (current.Value == "TKN_PEQ")
+			{
+				op = "TKN_PEQ";
+				AcceptValue("TKN_PEQ");
+			}
+			else
+			{
+			
+				op = "Hiba";
+			}
+
+			node.Children.Add(new Node("Operátor", op));
+
+		
+			Node jobbCsomó = new Node("Jobb");
+			jobbCsomó.Children.Add(ParseStringOrID());
+			node.Children.Add(jobbCsomó);
+
+		
+			AcceptValue("TKN_SEMICOLON");
+			node.Children.Add(new Node("Semicolon", "TKN_SEMICOLON"));
+
+			return node;
+		}
+
+		 Node ParseWhile()
+		{
+			Node node = new Node("While");
+
+			AcceptValue("TKN_WHILE");
+			node.Children.Add(new Node("Keyword", "TKN_WHILE"));
+
+			AcceptValue("TKN_LEFTC");
+			node.Children.Add(new Node("NyitóZ", "TKN_LEFTC"));
+
+			Node felt = ParseCondition();
+			node.Children.Add(felt);
+
+			AcceptValue("TKN_RIGHTC");
+			node.Children.Add(new Node("ZáróZ", "TKN_RIGHTC"));
+
+			Node blokk = ParseBlock();
+			node.Children.Add(blokk);
+
+			return node;
+		}
+
+
+
+
+
+
+		 Node ParseIfElse()
+		{
+			Node node = new Node("IfElse");
+
+			AcceptValue("TKN_IF");
+
+			node.Children.Add(new Node("Keyword", "TKN_IF"));
+
+			AcceptValue("TKN_LEFTC");
+			node.Children.Add(new Node("NyitóZ", "TKN_LEFTC"));
+
+			Node felt = ParseCondition();
+
+			node.Children.Add(felt);
+
+			AcceptValue("TKN_RIGHTC");
+			node.Children.Add(new Node("ZáróZ", "TKN_RIGHTC"));
+
+			Node igazBlokk = new Node("IgazÁg");
+			igazBlokk.Children.Add(ParseBlock());
+			node.Children.Add(igazBlokk);
+
+			AcceptValue("TKN_ELSE");
+
+
+
+			node.Children.Add(new Node("Keyword", "TKN_ELSE"));
+
+			Node hamisBlokk = new Node("HamisÁg");
+			hamisBlokk.Children.Add(ParseBlock());
+
+			node.Children.Add(hamisBlokk);
+
+			return node;
+		}
+
+
+
+
+		 Node ParseBlock()
+		{
+			Node node = new Node("Blokk");
+
+			AcceptValue("TKN_LEFTB");
+			node.Children.Add(new Node("NyitóK", "TKN_LEFTB"));
+
+			Node lista = ParseStatementList();
+			node.Children.Add(lista);
+
+			AcceptValue("TKN_RIGHTB");
+			node.Children.Add(new Node("ZáróK", "TKN_RIGHTB"));
+
+			return node;
+		}
+
+
+
+
+		 Node ParseCondition()
+		{
+			Node node = new Node("Feltétel");
+
+
+			Node leftNode = new Node("Bal");
+			leftNode.Children.Add(ParseStringOrID());
+
+			node.Children.Add(leftNode);
+
+
+			Token current = GetCurrentToken();
+			string opKod;
+
+			if (current.Value == "TKN_EQ")
+			{
+				opKod = "TKN_EQ";
+				AcceptValue("TKN_EQ");
+			}
+
+
+			else if (current.Value == "TKN_NEQ")
+			{
+				opKod = "TKN_NEQ";
+				AcceptValue("TKN_NEQ");
+			}
+			else
+			{
+				Error("'==' vagy '!=' operátor");
+				opKod = "HIBA";
+			}
+
+
+			node.Children.Add(new Node("Operátor", opKod));
+
+
+		
+			Node rightNode = new Node("Jobb");
+			rightNode.Children.Add(ParseStringOrID());
+			node.Children.Add(rightNode);
+
+			return node;
+		}
+
+	
+		 Node ParseStringOrID()
+		{
+			Token current = GetCurrentToken();
+
+			if (current.Value == "TKN_Q")
+			{
+				return ParseString();
+			}
+
+			return ParseID();
+		}
+
+
+		 Node ParseID()
+		{
+			Token current = GetCurrentToken();
+
+			if (current.Type == "VAR" || current.Type == "CONST")
+			{
+				string code = current.Value;
+				index++;
+				return new Node("ID", code);
+			}
+
+	
+			return null!; 
+		}
+
+	
+		 Node ParseString()
+		{
+	
+			AcceptValue("TKN_Q");
+
+			Token current = GetCurrentToken();
+
+	
+			if (current.Value == "TKN_Q")
+			{
+				AcceptValue("TKN_Q");
+				return new Node("EmptyString", "\"\"");
+			}
+
+		
+			if (current.Type == "VAR" || current.Type == "CONST")
+			{
+				string innerCode = current.Value;
+				index++;
+
+				AcceptValue("TKN_Q");
+
+				return new Node("EmptyString", innerCode);
+			}
+
+
+
+		
+			return null!;
+		}
+	}
 }
