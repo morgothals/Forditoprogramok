@@ -35,10 +35,7 @@ namespace Borbas_Peter_ForditoProgBeadando
             }
             else
             {
-                Console.WriteLine($"Hiba a(z) {index}. pozíción: " +
-                    $"Szalagon token: {CurrVal} (típus: {CurrType}); " +
-                    $"Várt kód: {expectedCode}");
-                throw new Exception("Szintaxis hiba (AcceptCode).");
+                throw new Exception("HIBa");
             }
         }
 
