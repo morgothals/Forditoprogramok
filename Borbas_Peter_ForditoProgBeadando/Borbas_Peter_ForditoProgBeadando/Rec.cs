@@ -8,53 +8,71 @@ namespace Borbas_Peter_ForditoProgBeadando
 		private readonly Token[] input;
 		private int index = 0;
 
+
+
 		public Rec(Token[] tokenek)
 		{
 			input = tokenek;
 		}
 
 
+        public Node SzintexisFaEpites()
+        {
+            index = 0;
 
-		private Token GetCurrentToken()
+            Node root = ParseProgram();
+
+            Token current = AktualToken();
+            if (index < input.Length && current.Type != "EOF")
+            {
+                Hiba("a program vége");
+            }
+
+            Console.WriteLine("Helyes.");
+            return root;
+        }
+
+
+
+
+        private void Accept(string value)
 		{
-			if (index < input.Length )
-			{
-				return input[index];
-			}
+			Token current = AktualToken();
 
-			return new Token("EOF", "#");
-		}
-
-		
-
-		private void AcceptValue(string expectedValue)
-		{
-			Token current = GetCurrentToken();
-
-			if (current.Value == expectedValue)
+			if (current.Value == value)
 			{
 				index++;
 			}
 			else
 			{
-				Error(expectedValue);
+				Hiba(value);
 			}
 		}
 
 
 
-		private void Error(string expected)
+		private void Hiba(string expected)
 		{
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 			Console.WriteLine(
 				$"Hiba a {index}. tokennél. Szalagon token: {current.Type} ({current.Value}) Várt token: {expected}");
 
 		}
 
-		private bool KezdoUtasitas()
+        private Token AktualToken()
+        {
+            if (index < input.Length)
+            {
+                return input[index];
+            }
+
+            return new Token("EOF", "#");
+        }
+
+        private bool KezdoUtasitas()
 		{
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 		
 			return current.Value == "TKN_INT" || current.Value == "TKN_STR" || current.Value == "TKN_WHILE" || current.Value == "TKN_IF" || current.Type == "VAR";
@@ -62,21 +80,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 
 
 
-		public Node BuildSyntaxTree()
-		{
-			index = 0;
-
-			Node root = ParseProgram();
-
-			Token current = GetCurrentToken();
-			if (index < input.Length && current.Type != "EOF")
-			{
-				Error("a program vége");
-			}
-
-			Console.WriteLine("Helyes.");
-			return root;
-		}
+	
 
 	
 
@@ -112,7 +116,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 
 		 Node ParseStatement()
 		{
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 			if (current.Value == "TKN_INT" || current.Value == "TKN_STR")
 			{
@@ -142,22 +146,22 @@ namespace Borbas_Peter_ForditoProgBeadando
 			Node node = new Node("Deklaráció");
 
 	
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 			string tipusKod = current.Value; 
 
 			if (tipusKod == "TKN_INT")
 			{
-				AcceptValue("TKN_INT");
+				Accept("TKN_INT");
 
 
 			}
 			else if (tipusKod == "TKN_STR")
 			{
-				AcceptValue("TKN_STR");
+				Accept("TKN_STR");
 			}
 			else
 			{
-				Error("TKN_INT vagy TKN_STR");
+				Hiba("TKN_INT vagy TKN_STR");
 			}
 
 			node.Children.Add(new Node("Típus", tipusKod));
@@ -169,7 +173,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 			node.Children.Add(balNode);
 
 
-			AcceptValue("TKN_ASSIGN");
+			Accept("TKN_ASSIGN");
 			node.Children.Add(new Node("Operátor", "TKN_ASSIGN"));
 
 	
@@ -179,7 +183,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 			node.Children.Add(jobbNode);
 
 		
-			AcceptValue("TKN_SEMICOLON");
+			Accept("TKN_SEMICOLON");
 			node.Children.Add(new Node("Semicolon", "TKN_SEMICOLON"));
 
 			return node;
@@ -190,23 +194,23 @@ namespace Borbas_Peter_ForditoProgBeadando
 			Node node = new Node("Értékadás");
 
 		
-			Node balCsomó = new Node("Bal");
-			balCsomó.Children.Add(ParseID());
-			node.Children.Add(balCsomó);
+			Node balNode = new Node("Bal");
+			balNode.Children.Add(ParseID());
+			node.Children.Add(balNode);
 
 		
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 			string op;
 
 			if (current.Value == "TKN_ASSIGN")
 			{
 				op = "TKN_ASSIGN";
-				AcceptValue("TKN_ASSIGN");
+				Accept("TKN_ASSIGN");
 			}
 			else if (current.Value == "TKN_PEQ")
 			{
 				op = "TKN_PEQ";
-				AcceptValue("TKN_PEQ");
+				Accept("TKN_PEQ");
 			}
 			else
 			{
@@ -222,7 +226,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 			node.Children.Add(jobbCsomó);
 
 		
-			AcceptValue("TKN_SEMICOLON");
+			Accept("TKN_SEMICOLON");
 			node.Children.Add(new Node("Semicolon", "TKN_SEMICOLON"));
 
 			return node;
@@ -232,16 +236,16 @@ namespace Borbas_Peter_ForditoProgBeadando
 		{
 			Node node = new Node("While");
 
-			AcceptValue("TKN_WHILE");
+			Accept("TKN_WHILE");
 			node.Children.Add(new Node("Keyword", "TKN_WHILE"));
 
-			AcceptValue("TKN_LEFTC");
+			Accept("TKN_LEFTC");
 			node.Children.Add(new Node("NyitóZ", "TKN_LEFTC"));
 
 			Node felt = ParseCondition();
 			node.Children.Add(felt);
 
-			AcceptValue("TKN_RIGHTC");
+			Accept("TKN_RIGHTC");
 			node.Children.Add(new Node("ZáróZ", "TKN_RIGHTC"));
 
 			Node blokk = ParseBlock();
@@ -259,25 +263,25 @@ namespace Borbas_Peter_ForditoProgBeadando
 		{
 			Node node = new Node("IfElse");
 
-			AcceptValue("TKN_IF");
+			Accept("TKN_IF");
 
 			node.Children.Add(new Node("Keyword", "TKN_IF"));
 
-			AcceptValue("TKN_LEFTC");
+			Accept("TKN_LEFTC");
 			node.Children.Add(new Node("NyitóZ", "TKN_LEFTC"));
 
 			Node felt = ParseCondition();
 
 			node.Children.Add(felt);
 
-			AcceptValue("TKN_RIGHTC");
+			Accept("TKN_RIGHTC");
 			node.Children.Add(new Node("ZáróZ", "TKN_RIGHTC"));
 
 			Node igazBlokk = new Node("IgazÁg");
 			igazBlokk.Children.Add(ParseBlock());
 			node.Children.Add(igazBlokk);
 
-			AcceptValue("TKN_ELSE");
+			Accept("TKN_ELSE");
 
 
 
@@ -298,13 +302,13 @@ namespace Borbas_Peter_ForditoProgBeadando
 		{
 			Node node = new Node("Blokk");
 
-			AcceptValue("TKN_LEFTB");
+			Accept("TKN_LEFTB");
 			node.Children.Add(new Node("NyitóK", "TKN_LEFTB"));
 
 			Node lista = ParseStatementList();
 			node.Children.Add(lista);
 
-			AcceptValue("TKN_RIGHTB");
+			Accept("TKN_RIGHTB");
 			node.Children.Add(new Node("ZáróK", "TKN_RIGHTB"));
 
 			return node;
@@ -324,24 +328,24 @@ namespace Borbas_Peter_ForditoProgBeadando
 			node.Children.Add(leftNode);
 
 
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 			string opKod;
 
 			if (current.Value == "TKN_EQ")
 			{
 				opKod = "TKN_EQ";
-				AcceptValue("TKN_EQ");
+				Accept("TKN_EQ");
 			}
 
 
 			else if (current.Value == "TKN_NEQ")
 			{
 				opKod = "TKN_NEQ";
-				AcceptValue("TKN_NEQ");
+				Accept("TKN_NEQ");
 			}
 			else
 			{
-				Error("'==' vagy '!=' operátor");
+				Hiba("'==' vagy '!=' operátor");
 				opKod = "HIBA";
 			}
 
@@ -360,7 +364,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 	
 		 Node ParseStringOrID()
 		{
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 			if (current.Value == "TKN_Q")
 			{
@@ -373,7 +377,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 
 		 Node ParseID()
 		{
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 			if (current.Type == "VAR" || current.Type == "CONST")
 			{
@@ -390,14 +394,14 @@ namespace Borbas_Peter_ForditoProgBeadando
 		 Node ParseString()
 		{
 	
-			AcceptValue("TKN_Q");
+			Accept("TKN_Q");
 
-			Token current = GetCurrentToken();
+			Token current = AktualToken();
 
 	
 			if (current.Value == "TKN_Q")
 			{
-				AcceptValue("TKN_Q");
+				Accept("TKN_Q");
 				return new Node("EmptyString", "\"\"");
 			}
 
@@ -407,7 +411,7 @@ namespace Borbas_Peter_ForditoProgBeadando
 				string innerCode = current.Value;
 				index++;
 
-				AcceptValue("TKN_Q");
+				Accept("TKN_Q");
 
 				return new Node("EmptyString", innerCode);
 			}

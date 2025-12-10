@@ -25,7 +25,7 @@
 
 
             Rec parser = new Rec(tokenek);
-            Node root = parser.BuildSyntaxTree();
+            Node root = parser.SzintexisFaEpites();
            
 
             Console.WriteLine();
